@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GitHub + Google Sheets</title>
+  <style>
+    body { font-family: sans-serif; max-width: 500px; margin: 40px auto; padding: 0 15px; }
+    input, textarea, button { width: 100%; margin-bottom: 10px; padding: 8px; box-sizing: border-box; }
+    button { background: #2ea44f; color: white; border: none; cursor: pointer; font-weight: bold; }
+    .item { border-bottom: 1px solid #ddd; padding: 10px 0; }
+  </style>
+</head>
+<body>
+  <h2>Kirim Data ke Google Sheets</h2>
+  <form id="formData">
+    <input type="text" id="nama" placeholder="Nama Anda" required>
+    <textarea id="pesan" placeholder="Tulis pesan..." required></textarea>
+    <button type="submit" id="btnKirim">Kirim</button>
+  </form>
+
+  <h3>Daftar Pesan</h3>
+  <div id="listData">Memuat data...</div>
+
+  <script>
+    const SCRIPT_URL = 'URL_WEB_APP_ANDA';
+
+    // 1. Mengambil & menampilkan data dari Sheets
+    async function loadData() {
+      const listEl = document.getElementById('listData');
+      try {
+        const res = await fetch(SCRIPT_URL);
+        const data = await res.json();
+        listEl.innerHTML = data.reverse().map(item => `
+          <div class="item">
+            <strong>${item.nama}</strong><br>
+            <span>${item.pesan}</span>
+          </div>
+        `).join('') || 'Belum ada data.';
+      } catch (err) {
+        listEl.innerText = 'Gagal memuat data.';
+      }
+    }
+
+    // 2. Mengirim data ke Sheets
+    document.getElementById('formData').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('btnKirim');
+      btn.disabled = true;
+      btn.innerText = 'Mengirim...';
+
+      const payload = {
+        nama: document.getElementById('nama').value,
+        pesan: document.getElementById('pesan').value
+      };
+
+      try {
+        // Menggunakan text/plain agar terhindar dari blokir CORS browser
+        await fetch(SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        document.getElementById('formData').reset();
+        loadData();
+      } catch (err) {
+        alert('Terjadi kesalahan saat mengirim data.');
+      } finally {
+        btn.disabled = false;
+        btn.innerText = 'Kirim';
+      }
+    });
+
+    loadData();
+  </script>
+</body>
+</html>
