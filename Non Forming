@@ -23,7 +23,7 @@
   <div id="listData">Memuat data...</div>
 
   <script>
-    const SCRIPT_URL = 'URL_WEB_APP_ANDA';
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyiZEENhTZw7pFA5HQ60C4YcTq1d81irLdyXhZgP_EB4CHkh2avweh_NDdNCYn-7mOJ/exec';
 
     // 1. Mengambil & menampilkan data dari Sheets
     async function loadData() {
